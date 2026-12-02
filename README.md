@@ -18,17 +18,20 @@ Three layers, strongest first:
    filled, forced empty, or still free, and whether the line contradicts its
    clue at all. Repeating that over all lines to a fixed point is classical
    line solving.
-2. **Belief propagation + probed agreement decimation.** Each line is also
-   a soft factor: a weighted forward/backward DP turns the perpendicular
-   direction's per-cell fill probabilities into posterior marginals. A cell
-   is fixed only when the row belief and the column belief agree strongly —
-   and only after probing it both ways with propagation proves the value,
-   so a wrong belief can never poison the grid. Unverified guesses are
-   never committed.
+2. **Cavity-corrected belief propagation + probed decimation.** Each line
+   is also a soft factor: a weighted forward/backward DP turns the
+   perpendicular direction's per-cell fill probabilities into posterior
+   marginals. The factor-to-variable message is the posterior odds divided
+   by the cavity odds — without that division each message is counted twice
+   and the beliefs become confidently wrong. With the correction the
+   combined belief is essentially exact: cells past 0.999 are committed in
+   a batch at round 0, and later rounds commit only what single-cell
+   probing proves. A wrong belief can never poison the grid.
 3. **Depth-first search.** Whatever is left is finished by iterative search
    that branches on whole placements of the most constrained line (ordered
    by belief score) or on the single most certain cell, trying the likely
-   value first, with single-cell probing at every node.
+   value first, with single-cell probing at every node. The search's belief
+   refresh uses the same corrected propagation.
 
 ## Run it
 
@@ -45,7 +48,6 @@ inside the budget and its outputs are reproducible.
 ## Practice results
 
 Checked with the kit's own scorer on the practice set
-(`program/scorer/score.ts`): **600,000 / 1,000,000** — instances
-i001–i006 solved (100,000 each), i007–i010 unsolved. Two runs produce
-byte-identical outputs. Total runtime on the practice set: ~36s of the
-60s wall budget.
+(`program/scorer/score.ts`): **1,000,000 / 1,000,000** — all 10
+instances solved (100,000 each). Two runs produce byte-identical outputs.
+Total runtime on the practice set: ~4s of the 60s wall budget.
